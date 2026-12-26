@@ -159,7 +159,7 @@ export async function mutate(
       await q("select move_gift($1,$2,$3,$4)", [id, num, action, reason]);
       if (action === "Sent" && !demo) {
         if (
-          !process.env.SUPABASE_SECRET_KEY &&
+          process.env.EVIDENCE_ENABLED !== "true" &&
           (form.get("proof") as File)?.size
         )
           fail("Uploads disabled until retention is configured.");

@@ -66,6 +66,37 @@ export async function act(form: FormData) {
         next = "/gifts";
         msg = "Demo member changed";
       } else {
+        const photo = form.get("proof");
+        if (!s.demo && op === "move" && photo instanceof File && photo.size) {
+          if (
+            photo.size > 1048576 ||
+            !["image/jpeg", "image/png", "image/webp"].includes(photo.type)
+          )
+            fail("Choose a redacted image under 1 MB.");
+          const { default: sharp } = await import("sharp");
+          const decoded = sharp(Buffer.from(await photo.arrayBuffer()), {
+            limitInputPixels: 16000000,
+          });
+          const { format } = await decoded.metadata();
+          if (!format || !["png", "jpeg", "webp"].includes(format))
+            fail("Unsupported image.");
+          const cleaned = await decoded
+            .rotate()
+            .resize({
+              width: 2200,
+              height: 2200,
+              fit: "inside",
+              withoutEnlargement: true,
+            })
+            .webp({ quality: 88 })
+            .toBuffer();
+          form.set(
+            "proof",
+            new File([new Uint8Array(cleaned)], "proof.webp", {
+              type: "image/webp",
+            }),
+          );
+        }
         const update = await database(s, (q) =>
           mutate(q, form, id, s.demo, origin),
         );

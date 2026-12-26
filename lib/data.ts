@@ -117,10 +117,12 @@ order by ${["eligible desc,w.published asc", "w.published desc", "w.updated desc
       ["activity", ""].includes(route)
         ? await q(
             `select g.*,a.name giver,b.name receiver,b.steam,b.handle recipient_handle,a.handle sender_handle,i.app,e.path,
+(select count(*)::int from gifts x where x.sender=g.sender and x.state='Completed' and (x.changed,x.id)<=(g.changed,g.id)) ordinal,
+not exists(select 1 from gifts x where x.recipient=g.recipient and x.state='Completed' and (x.changed,x.id)<(g.changed,g.id)) first_received,
 (select count(*) from gifts x where (x.sender,x.recipient) in ((g.sender,g.recipient),(g.recipient,g.sender)) and x.id<>g.id) pairs
 from gifts g join members a on a.id=g.sender join members b on b.id=g.recipient join items i on i.id=g.item left join evidence e on e.gift=g.id
-where ${admin ? "true" : route === "gifts" ? "$1 in(g.sender,g.recipient)" : "g.state='Completed' and a.ok and b.ok and a.history and b.history and ($1::uuid is null or $1 in (g.sender,g.recipient))" + (profile ? "" : " and a.activity and b.activity")} order by ${admin ? "(g.state in ('Under Review','Disputed')) desc," : ""}g.changed desc limit 13 offset ${(page - 1) * 12}`,
-            admin ? [] : [route === "gifts" ? id : (profile?.id ?? null)],
+where ${admin ? "true" : route === "gifts" ? "$1 in(g.sender,g.recipient)" : "g.state='Completed' and a.ok and b.ok and a.history and b.history and not exists(select 1 from blocks z where (z.member=$2 and z.target in(g.sender,g.recipient)) or (z.target=$2 and z.member in(g.sender,g.recipient))) and ($1::uuid is null or $1 in (g.sender,g.recipient))" + (profile ? "" : " and a.activity and b.activity")} order by ${admin ? "(g.state in ('Under Review','Disputed')) desc," : ""}g.changed desc limit 13 offset ${(page - 1) * 12}`,
+            admin ? [] : route === "gifts" ? [id] : [profile?.id ?? null, id],
           )
         : [];
     const accounts = admin

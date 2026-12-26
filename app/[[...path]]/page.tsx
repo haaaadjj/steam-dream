@@ -520,7 +520,12 @@ export default async function Page(props: Props) {
         <Link href={"/member/" + g.sender_handle}>{g.giver}</Link> gifted{" "}
         <b>{byApp(g.app).title}</b> to{" "}
         <Link href={"/member/" + g.recipient_handle}>{g.receiver}</Link>
-        <small>{date(g.changed)}</small>
+        <small>
+          {date(g.changed)}
+          {g.first_received && " · First gift received"}
+          {[1, rules.generous, rules.champion].includes(g.ordinal) &&
+            " · " + g.ordinal + " given"}
+        </small>
         {g.thanks && <p>“{g.thanks}”</p>}
       </div>
     </div>
@@ -587,7 +592,9 @@ export default async function Page(props: Props) {
             Review rationale
             <input name="reason" required minLength={5} />
           </label>
-        ) : to === "Sent" && !demo ? (
+        ) : to === "Sent" &&
+          !demo &&
+          process.env.EVIDENCE_ENABLED === "true" ? (
           <label>
             Optional redacted screenshot · under 1 MB
             <input
@@ -673,7 +680,10 @@ export default async function Page(props: Props) {
             )}
             {sender && state === "Sent" && (
               <>
-                {!g.path && !demo && move("Sent", "Retry Evidence Upload")}
+                {!g.path &&
+                  !demo &&
+                  process.env.EVIDENCE_ENABLED === "true" &&
+                  move("Sent", "Retry Evidence Upload")}
                 {move(
                   "Awaiting Recipient Confirmation",
                   "Request Confirmation",

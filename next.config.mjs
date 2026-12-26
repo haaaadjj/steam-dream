@@ -1,5 +1,6 @@
 export default {
   devIndicators: false,
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   outputFileTracingIncludes: {
     "/*": [

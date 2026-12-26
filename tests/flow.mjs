@@ -6,7 +6,13 @@ const base = process.env.BASE || "http://127.0.0.1:3141";
 p.setDefaultTimeout(45000);
 const go = async (route) => p.goto(base + route, { waitUntil: "networkidle" });
 const click = async (text) => {
-  await p.getByRole("button", { name: text, exact: true }).first().click();
+  const button = p.getByRole("button", { name: text, exact: true }).first();
+  const isForm = await button.evaluate((b) => Boolean(b.form));
+  const posted = isForm
+    ? p.waitForResponse((r) => r.request().method() === "POST")
+    : null;
+  await button.click();
+  if (posted) await (await posted).finished();
   await p.waitForLoadState("networkidle");
   await p.waitForTimeout(500);
   console.log(text, p.url().slice(-75));
