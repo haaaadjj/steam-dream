@@ -9,3 +9,5 @@ supabase/.temp/
 *.log
 *.dump
 evidence/
+next-env.d.ts
+.vercel
