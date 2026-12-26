@@ -2,7 +2,7 @@
 
 ## Demo
 
-Use Node 24 and npm ci. Import this repository into a **new** Vercel Next.js project, or use the Vercel CLI from a clean checkout with a new project name. Leave APP_MODE unset or set it to demo. No paid resources or live credentials are needed for the local demo. Review the [Vercel plan terms](https://vercel.com/docs/plans/hobby) before hosting. The public example uses a direct Vercel deployment. Git pushes only trigger deployments if a repository integration has been connected separately.
+Use Node 24 and npm ci. Import this repository into a **new** Vercel Next.js project, or use the Vercel CLI from a clean checkout with a new project name. Leave APP_MODE unset or set it to demo. No paid resources or live credentials are needed for the local demo. Review the [Vercel plan terms](https://vercel.com/docs/plans/hobby) before hosting. The hosted application uses live mode with an optional isolated demo. It uses a direct Vercel deployment. Git pushes only trigger deployments if a repository integration has been connected separately.
 
 ## Isolated Live Staging
 
@@ -32,7 +32,7 @@ create role dream_server login noinherit;
 | DATABASE_URL | Server-only transaction pooler URI, port 6543, for dream_server with project suffix. URL-encode the password. Keep TLS enabled. Never use the project owner's credentials. |
 | CRON_SECRET | Unique random server secret, at least 32 random bytes. Vercel sends it as a bearer token to /maintenance daily at 04:00 UTC. |
 | EVIDENCE_ENABLED | Keep false until private access and retention tests pass. Set true in staging for supervised tests. |
-| STEAM_WEB_API_KEY | Optional server-only key authorized for your site. Obtain and review terms via [Steam](https://steamcommunity.com/dev/apikey). OpenID does not require an API key. Avoid reusing credentials across projects. |
+| STEAM_WEB_API_KEY | Optional server-only key authorized for your site. Obtain and review terms via [Steam](https://steamcommunity.com/dev/apikey). OpenID does not require an API key. Authorization must explicitly cover this application. Never assume coverage just because the operator is the same. |
 
 ## Catalog and Operations
 
@@ -42,4 +42,12 @@ After validating Steam API access in staging, import reviewed AppIDs with the fo
 node --env-file=.env.local scripts/catalog.mjs 620 2161700
 ```
 
-An empty or unavailable Steam result skips the game. Keep curation manual until metadata, content ratings, game types, rights and gifting restrictions have been checked. Review Supabase quotas, database performance, email delivery, storage use, cron logs and Vercel usage regularly. Free plan limits and availability can change.
+An empty or unavailable Steam result skips the game. The scheduled job expands the searchable catalog. An entry does not guarantee a game can be purchased or gifted. Review Supabase quotas, database performance, email delivery, storage use, cron logs and Vercel usage regularly. Free plan limits and availability can change.
+
+## Live Pilot Controls
+
+Set the Site URL to the public origin in [Supabase Auth URL settings](https://supabase.com/dashboard). Allow the two exact callback URLs above. Use a project-team email with the default mailer. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before opening registration broadly. Verify access from the same Safari profile that requested the email.
+
+A database operator must approve each verified test participant by inserting their Auth UUID into dream.gift_pilot. The application has no grant to write this table. Remove approval to stop new reservations. Existing commitments require a separate decision. Do not disable the database trigger without a reviewed migration and completed launch checklist. Only enable evidence after a complete private Storage test.
+
+The daily maintenance endpoint is protected by CRON_SECRET. It deletes expired records, then imports the next catalog page when STEAM_WEB_API_KEY is present. A successful HTTP response can still report an unavailable catalog. Check the returned state and database cursor. Never log request headers. Vercel secrets require redeployment after changes. Keep the key out of local development unless authorized.

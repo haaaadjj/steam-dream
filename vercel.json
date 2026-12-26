@@ -1,1 +1,4 @@
-{ "crons": [{ "path": "/maintenance", "schedule": "0 4 * * *" }] }
+{
+  "regions": ["sin1"],
+  "crons": [{ "path": "/maintenance", "schedule": "0 4 * * *" }]
+}

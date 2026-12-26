@@ -1,14 +1,16 @@
+<img src="public/emblem.svg" width="68" height="68" alt="Mechanical arm holding a wrapped gift">
+
 # Steam Dream
 
-[Explore the demo](https://steam-dream-eta.vercel.app) · [Architecture](docs/architecture.md) · [Database](docs/database.md) · [Launch guide](docs/deployment.md) · [Testing](docs/testing.md)
+[Open Steam Dream](https://steam-dream-eta.vercel.app) · [Architecture](docs/architecture.md) · [Database](docs/database.md) · [Launch guide](docs/deployment.md) · [Testing](docs/testing.md)
 
 Steam Dream is an independent pay-it-forward community for PC players. Browse public requests, look up a game, meet players in its discussion board and choose someone to help. The only place to make a purchase is Steam. There are no keys, wallets, direct trades or guaranteed rewards here.
 
-**Prelaunch.** The public deployment runs the fictional demo. Live mode requires a separate Supabase project, operational review and the checks in the launch guide. Never put personal information in the demo.
+**Limited pilot.** Live mode uses a dedicated Supabase project. Explore Demo opens a separate fictional community. Real reservations require both players to be individually approved in the database. Email delivery may be limited to the project team until custom SMTP is verified. Never put personal information in the demo.
 
 ## Try a Gift
 
-1. Choose Gift Game on Mochi’s wishlist as NightOwl. Reserve, review checkout, mark sent and request confirmation. The demo skips purchases entirely.
+1. Open Explore Demo. Choose Gift Game on Mochi’s wishlist as NightOwl. Reserve, review checkout, mark sent and request confirmation. The demo skips purchases entirely.
 2. Open Demo Mode and switch to Mochi. Confirm acceptance in Gift Center.
 3. Switch to Nova, open Administration and review the gift. Enter a fictional review note and approve. NightOwl cannot approve their own transaction.
 4. Switch back to NightOwl to see the new balance. As Nova, revoke the gift to see the reversal. Reset the demo from the account menu.
@@ -51,6 +53,6 @@ Read [security guidance](SECURITY.md), [contribution instructions](CONTRIBUTING.
 
 ## Rights and Attribution
 
-The MIT license applies to original software and documentation. The night landscape and unofficial illustrative game posters in public/ were generated for this demo and are excluded from the code license. They are not official publisher art. Obtain appropriate clearances or replace them before launch. Game names, marks and underlying works belong to their respective owners. Inter is distributed under the SIL Open Font License and Lucide under its own ISC/MIT terms. See installed packages for notices.
+The MIT license applies to original software and documentation. The mint emblem is an original SVG. The browser loads publisher artwork directly from Steam by AppID. External artwork, logos, trademarks and Steam data are excluded from the code license. No Steam image files are bundled. Check permissions for your use before redistribution or commercial use. Game names, marks and underlying works belong to their respective owners. Inter is distributed under the SIL Open Font License and Lucide under its own ISC/MIT terms. See installed packages for notices.
 
 Steam Dream is independent and unaffiliated with Valve. Steam is a trademark of Valve Corporation. Review the [Steam branding guidelines](https://partner.steamgames.com/doc/marketing/branding) and [Web API terms](https://steamcommunity.com/dev/apiterms) before publication or using a custom domain. The project name has not been cleared by Valve.

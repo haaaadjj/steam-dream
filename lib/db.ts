@@ -37,6 +37,8 @@ export async function session(write = false) {
   const jar = await cookies();
   const demo = !live || jar.get("preview")?.value === "yes";
   if (!demo) {
+    if (!jar.getAll().some((c) => c.name.startsWith("sb-")))
+      return { demo, id: null, key: "" };
     const {
       data: { user },
     } = await (await auth()).auth.getUser();

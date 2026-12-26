@@ -400,7 +400,7 @@ export default async function Page(props: Props) {
       {games.slice(0, 12).map((g) => (
         <article key={g.app}>
           <Cover game={g} />
-          <Link href={"/game/" + g.app}>
+          <Link href={"/game/" + g.app} title={g.title}>
             <b>{g.title}</b>
           </Link>
           <small>{g.genre}</small>

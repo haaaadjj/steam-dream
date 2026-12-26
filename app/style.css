@@ -398,6 +398,21 @@ small {
   margin: 30px 0;
   row-gap: 36px;
 }
+.catalog article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.catalog article > a:not(.poster) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.catalog article > small {
+  flex-grow: 1;
+}
 .catalog .poster {
   margin-bottom: 12px;
 }

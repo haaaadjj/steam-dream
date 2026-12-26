@@ -14,10 +14,39 @@ export async function load(
   params: Record<string, string>,
 ) {
   const s = await session();
-  const page = Math.min(10000, Math.max(1, Math.floor(+params.page) || 1)),
+  const page = Math.min(100000, Math.max(1, Math.floor(+params.page) || 1)),
     search = "%" + String(params.q || "").slice(0, 80) + "%",
     sort = sorts.indexOf(params.sort);
   const app = /^[1-9][0-9]{0,8}$/.test(slug) ? Number(slug) : 0;
+  const accountPage = ["login", "register", "reset", "recover"].includes(route);
+  if (accountPage && !s.demo && !s.id) {
+    const empty = (): Row[] => [];
+    return {
+      s,
+      me: null,
+      admin: false,
+      rules: {} as Row,
+      unread: 0,
+      games: empty(),
+      game: null,
+      profile: null,
+      members: empty(),
+      counts: null,
+      threads: empty(),
+      comments: empty(),
+      gifts: empty(),
+      accounts: empty(),
+      reports: empty(),
+      audit: empty(),
+      notes: empty(),
+      blocks: empty(),
+      actors: empty(),
+      page,
+      byApp: (_: number): Row => {
+        throw new Error("No game data on account routes");
+      },
+    };
+  }
   return database(s, async (q) => {
     const one = async (sql: string, a: any[] = []) => (await q(sql, a))[0];
     await q("select expire_gifts()");
@@ -42,15 +71,38 @@ export async function load(
     const blocked =
       "not exists(select 1 from blocks b where (b.member=$1 and b.target=m.id) or (b.target=$1 and b.member=m.id))";
     const games =
-      route === "games"
-        ? await q(
-            "select * from games join metadata using(app) where concat_ws(' ',title,genre,studio,app) ilike $1 order by poster nulls last,title,app limit 13 offset $2",
-            [search, (page - 1) * 12],
-          )
-        : await q(
-            "select * from games join metadata using(app) where poster is not null or app=$1 order by poster nulls last",
-            [app],
-          );
+      accountPage ||
+      [
+        "admin",
+        "gifts",
+        "notifications",
+        "settings",
+        "onboarding",
+        "privacy",
+        "terms",
+        "guidelines",
+        "how",
+        "about",
+        "wishlist",
+        "wishlists",
+        "member",
+      ].includes(route)
+        ? []
+        : route === "games"
+          ? await q(
+              "select * from games join metadata using(app) where $1='%%' or title ilike $1 or genre ilike $1 or studio ilike $1 or app::text=$3 order by (app::text=$3) desc,(lower(title)=lower($3)) desc,poster nulls last,title,app limit 13 offset $2",
+              [
+                search,
+                (page - 1) * 12,
+                String(params.q || "")
+                  .trim()
+                  .slice(0, 80),
+              ],
+            )
+          : await q(
+              "select * from games join metadata using(app) where poster is not null or app=$1 order by poster nulls last",
+              [app],
+            );
     const game = games.find((g) => g.app === app);
     const profile =
       route === "member"

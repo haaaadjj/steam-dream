@@ -12,6 +12,8 @@ Apply migrations in timestamp order to a dedicated Supabase database. The runtim
 | threads, comments, votes | Game topics, same-thread reply parents, visibility and one vote per member per thread |
 | notifications, blocks | Private status updates and directed exclusions enforced in either direction for interactions |
 | reports, moderation, attempts, rules | Complaints and appeals, moderator notes, action throttles and thresholds |
+| gift_pilot | Operator-maintained allowlist. The server can read it but cannot add testers. A database trigger checks both participants. |
+| steam_usage, catalog_sync | Daily request counter and persistent catalog cursor |
 | cleanup_tickets | Single-use credentials for the scheduled Storage cleanup function |
 
 ## Invariants
