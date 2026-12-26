@@ -1,7 +1,7 @@
-import { chromium } from "playwright";
+import { webkit } from "playwright";
 import sharp from "sharp";
 const base = process.env.BASE || "http://127.0.0.1:3157";
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await webkit.launch();
 const tabs = await browser.newContext();
 const page = await tabs.newPage();
 const demo = !!process.env.PREVIEW;

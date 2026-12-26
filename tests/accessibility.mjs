@@ -1,23 +1,41 @@
-import { chromium } from "playwright";
+import { webkit } from "playwright";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await webkit.launch();
 const p = await browser.newPage();
+const base = process.env.BASE || "http://127.0.0.1:3141";
+if (process.env.PREVIEW)
+  await p.context().addCookies([{ name: "preview", value: "yes", url: base }]);
 try {
-  for (const route of [
-    "",
-    "games",
-    "wishlists",
-    "game/620",
-    "member/mochi",
-    "discussions",
-    "thread/1",
-    "gifts",
-    "settings",
-    "notifications",
-    "wishlist",
-    "admin",
-  ]) {
+  for (const route of process.env.LIVE
+    ? [
+        "",
+        "games",
+        "login",
+        "register",
+        "recover",
+        "game/620",
+        "wishlists",
+        "discussions",
+        "how",
+        "privacy",
+        "terms",
+        "about",
+      ]
+    : [
+        "",
+        "games",
+        "wishlists",
+        "game/620",
+        "member/mochi",
+        "discussions",
+        "thread/1",
+        "gifts",
+        "settings",
+        "notifications",
+        "wishlist",
+        "admin",
+      ]) {
     await p.goto((process.env.BASE || "http://127.0.0.1:3141") + "/" + route, {
       waitUntil: "networkidle",
     });

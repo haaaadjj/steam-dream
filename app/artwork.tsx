@@ -20,7 +20,9 @@ export function Artwork({
   format?: Format;
   priority?: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  const failed = attempt > (format === "cover" ? 1 : 0);
+  const primary = asset(app, format);
   return (
     <span className={"art " + format}>
       {failed ? (
@@ -32,9 +34,9 @@ export function Artwork({
         <Image
           fill
           unoptimized
-          src={asset(app, format)}
+          src={attempt ? primary.replace("_2x.jpg", ".jpg") : primary}
           alt={title}
-          onError={() => setFailed(true)}
+          onError={() => retry(attempt + 1)}
           referrerPolicy="no-referrer"
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}

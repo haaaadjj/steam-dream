@@ -1,6 +1,6 @@
-import { chromium } from "playwright";
+import { webkit } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await webkit.launch();
 const p = await browser.newPage();
 const base = process.env.BASE || "http://127.0.0.1:3141";
 p.setDefaultTimeout(45000);
@@ -25,6 +25,11 @@ const switchTo = async (label) => {
 };
 try {
   await go("/");
+  if (!(await p.getByRole("button", { name: "Demo Mode" }).count())) {
+    await click("Explore Demo");
+    await p.getByRole("button", { name: "Demo Mode" }).first().waitFor();
+  }
+  assert.match(await p.innerText("main"), /Mochi/);
   await click("Gift Game");
   await click("Reserve Gift");
   await click("Review Steam Checkout");

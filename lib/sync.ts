@@ -27,7 +27,7 @@ export async function syncGames(q: Query) {
       g.name.length <= 150,
   );
   await q(
-    `with imported as (insert into games(app,title) select distinct on(appid) appid,name from jsonb_to_recordset($1::jsonb) as x(appid int,name text) on conflict(app) do update set title=excluded.title returning app)
+    `with imported as (insert into games(app,title) select distinct on(appid) appid,name from jsonb_to_recordset($1::text::jsonb) as x(appid int,name text) on conflict(app) do update set title=excluded.title returning app)
  insert into metadata(app) select app from imported on conflict(app) do update set cached=now()`,
     [JSON.stringify(rows.map(({ appid, name }) => ({ appid, name })))],
   );

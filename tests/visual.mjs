@@ -1,6 +1,6 @@
-import { chromium } from "playwright";
+import { webkit } from "playwright";
 import sharp from "sharp";
-const b = await chromium.launch({ channel: "chrome" });
+const b = await webkit.launch();
 const p = await b.newPage();
 p.on("pageerror", (e) => console.log(e.message.slice(0, 140)));
 for (const width of [1400, 390]) {
