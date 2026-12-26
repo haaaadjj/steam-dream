@@ -7,7 +7,7 @@
   --text: #f4f6f5;
   --muted: #a7afb5;
   --mint: #a0e5c3;
-  --radius: 13px;
+  --radius: 10px;
   --space: 20px;
 }
 body {
@@ -19,7 +19,7 @@ body {
   letter-spacing: -0.012em;
 }
 .shell {
-  width: min(1180px, 91%);
+  width: min(1220px, 91%);
   margin: auto;
 }
 header {
@@ -61,7 +61,7 @@ nav,
   letter-spacing: -1px;
   white-space: nowrap;
 }
-.logo svg,
+.logo img,
 .accent,
 .view,
 .ready,
@@ -161,10 +161,10 @@ main.shell {
 }
 .hero,
 .banner {
-  background:
-    linear-gradient(90deg, #070e19e0, transparent 62%),
-    url("/night.webp") center 46% / cover;
-  border-radius: 17px;
+  background: #13191b;
+  position: relative;
+  isolation: isolate;
+  border-radius: 12px;
   border: 1px solid #29323a;
   padding: clamp(30px, 3.5vw, 52px) clamp(26px, 4.1vw, 62px);
   overflow: hidden;
@@ -366,10 +366,9 @@ small {
 }
 .poster {
   display: block;
-  aspect-ratio: 0.67;
+  aspect-ratio: 2/3;
   width: 100%;
-  background: url("/posters.webp") no-repeat;
-  background-size: 400% 300%;
+
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px #ffffff12;
   transition: transform 0.18s;
@@ -710,7 +709,7 @@ footer small {
     font-size: 17px;
     gap: 6px;
   }
-  .logo svg {
+  .logo img {
     width: 30px;
   }
   .account {
@@ -732,11 +731,7 @@ footer small {
     padding-top: 18px;
   }
   .hero {
-    padding: 135px 20px 23px;
-    background:
-      linear-gradient(0deg, #060e1c 20%, #071021e8 36%, transparent 68%),
-      url("/night.webp") 87% top/auto 68% no-repeat,
-      #060e1c;
+    padding: 174px 21px 24px;
   }
   .hero h1 {
     font-size: 37px;
@@ -827,16 +822,401 @@ footer small {
     transition: none !important;
   }
 }
-.poster.alt {
-  background:
-    linear-gradient(#11253487, #09111bf0),
-    url("/night.webp") center/cover;
-  display: grid;
-  align-content: end;
-  padding: 8%;
-  font-size: clamp(11px, 1.1vw, 18px);
-  line-height: 1.2;
-  font-weight: 700;
+.art {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  background: #1b2023;
+  border-radius: inherit;
+}
+.art img {
+  object-fit: contain;
+}
+.art.cover {
+  aspect-ratio: 2/3;
+}
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 10px;
+  font-size: 13px;
+  text-align: center;
+  padding: 10px;
+  color: #bec7cb;
+}
+.hero,
+.feature {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero {
+  padding: clamp(46px, 4.5vw, 72px) clamp(34px, 4.5vw, 68px);
+  background: #101417;
+  border: 1px solid #272e30;
+}
+.art.heroArt {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: 0;
+  background: #12191d;
+}
+.heroArt img {
+  object-fit: cover;
+  object-position: 48% center;
+}
+.hero:after,
+.feature:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #0d1216fa 0%,
+      #0d1216db 26%,
+      #0d12166b 51%,
+      #10141803 76%
+    ),
+    linear-gradient(0deg, #0c1115a6, transparent 27%);
+}
+.hero h1 {
+  font-size: clamp(48px, 4.55vw, 68px);
+  letter-spacing: -0.055em;
+}
+.hero p {
+  max-width: 410px;
+  color: #e0e5e6;
+  font-size: 17px;
+  margin: 20px 0 30px;
+  text-wrap: pretty;
+}
+.hero .secondary {
+  background: #21272be6;
+  border-color: #52595c;
+}
+.slides,
+.slides a,
+.slides button,
+.start {
+  display: flex;
+  align-items: center;
+}
+.slides {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  gap: 8px;
+}
+.slides a {
+  font-size: 14px;
+  font-weight: 620;
+  gap: 6px;
+  margin-right: 10px;
+  text-shadow: 0 1px 5px #000;
+}
+.slides button {
+  width: 35px;
+  height: 35px;
+  justify-content: center;
+  border: 1px solid #ffffff52;
+  border-radius: 6px;
+  background: #11171bd4;
+}
+.slides button:hover {
+  background: #20342f;
+}
+.picks {
+  margin-top: 0;
+}
+.picks .poster,
+.catalog .poster {
+  border-radius: 8px;
+  overflow: hidden;
+}
+.picks .poster img,
+.catalog .poster img {
+  transition: transform 0.25s ease;
+}
+.picks .poster:hover img,
+.catalog .poster:hover img {
+  transform: scale(1.025);
+}
+.picks b,
+.catalog b {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.start {
+  background: var(--panel);
+  padding: 30px;
+  gap: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.start > svg {
+  color: var(--mint);
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.start p {
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+.start > div {
+  margin-right: auto;
+}
+.start form {
+  flex-shrink: 0;
+}
+.feature {
+  min-height: 340px;
+  background: #15191c;
+  padding: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.feature:after {
+  background: linear-gradient(90deg, #101415fa, #101415cc 42%, #10141530);
+}
+.feature p,
+.feature small {
+  color: #e3e7e9;
+}
+.feature .view {
+  color: #c3ffe0;
+}
+.poster.wide {
+  aspect-ratio: 460/215;
+  width: min(19%, 175px);
+}
+.banner {
+  background: linear-gradient(115deg, #172525, #244d48);
+}
+.banner.b1 {
+  background: linear-gradient(115deg, #221e30, #553e55);
+}
+.banner.b2 {
+  background: linear-gradient(115deg, #192923, #284635);
+}
+.wish .covers {
+  margin-top: auto;
+}
+.wish .name {
+  overflow: hidden;
+}
+.wish .name strong {
   overflow-wrap: anywhere;
+}
+.auth {
+  max-width: 470px;
+  padding: 34px;
+  margin: 5vh auto;
+}
+.auth h1 {
+  font-size: 28px;
+  margin: 32px 0 12px;
+}
+.auth .btn {
+  width: 100%;
+}
+.auth > .tools {
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.auth .logo {
+  width: fit-content;
+}
+@media (max-width: 1150px) {
+  .trydemo {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 52px;
+  }
+  .picks {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 980px) {
+  .picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .start {
+    flex-wrap: wrap;
+  }
+  .hero p {
+    max-width: 330px;
+    font-size: 15px;
+  }
+  .hero h1 {
+    font-size: 44px;
+  }
+  .slides {
+    bottom: 18px;
+    right: 18px;
+  }
+  .feature {
+    padding: 26px;
+    min-height: 270px;
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    padding: 177px 21px 24px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 9.4vw, 45px);
+  }
+  .hero .heroArt {
+    height: 230px;
+  }
+  .heroArt img {
+    object-position: 55% center;
+  }
+  .hero:after {
+    background: linear-gradient(
+      to top,
+      #101417 calc(100% - 230px),
+      #101417d0 calc(100% - 167px),
+      transparent calc(100% - 75px)
+    );
+  }
+  .slides {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+  }
+  .slides a {
+    font-size: 12px;
+    text-shadow: 1px 1px 4px black;
+  }
+  .slides button {
+    width: 31px;
+    height: 31px;
+  }
+  .hero p {
+    font-size: 14px;
+    max-width: 375px;
+    margin: 12px 0 20px;
+  }
+  .hero .tools {
+    gap: 8px;
+  }
+  .hero .btn {
+    font-size: 12px;
+    padding: 10px 11px;
+  }
+  .feature {
+    padding: 22px 14px;
+    min-height: 240px;
+    align-items: center;
+  }
+  .feature .tools {
+    gap: 8px;
+  }
+  .feature small {
+    font-size: 12px;
+  }
+  .feature p {
+    font-size: 13px;
+  }
+  .feature h1 {
+    margin: 8px 0;
+  }
+  .feature:after {
+    background: #0d1419ac;
+  }
+  .start {
+    padding: 20px;
+    gap: 16px;
+  }
+  .picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+  .logo {
+    white-space: nowrap;
+  }
+  .logo img {
+    width: 34px;
+  }
+  .auth {
+    padding: 22px;
+  }
+  .row .poster.wide {
+    width: 30%;
+  }
+  .row:has(.wide) {
+    gap: 10px;
+  }
+  .row .poster.wide + .grow {
+    flex-basis: 57%;
+  }
+}
+@media (max-width: 400px) {
+  .account {
+    gap: 8px;
+  }
+  .account .btn.small {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .hero .btn {
+    font-size: 11px;
+    padding: 9px;
+  }
+  .bar .logo {
+    font-size: 16px;
+  }
+  .hero {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 365px) {
+  .account > .icon:first-child,
+  .account > a[href="/login"] {
+    display: none;
+  }
+  .hero .btn svg {
+    display: none;
+  }
+  .bar .logo img {
+    width: 27px;
+  }
+  .account .demo {
+    font-size: 10px;
+  }
+}
+@media (min-width: 981px) {
+  .hero .heroArt {
+    left: 12%;
+    width: 100%;
+    mask-image: linear-gradient(90deg, transparent, black 26%);
+  }
+}
+@media (max-width: 365px) {
+  .account > a[href="/login"] {
+    display: block;
+  }
+  .bar .logo {
+    font-size: 14px;
+  }
+  .account {
+    gap: 6px;
+  }
+  .account > a[href="/register"] {
+    display: none;
+  }
 }

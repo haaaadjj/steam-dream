@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#a0e5c3">
+  <title>Steam Dream</title>
+  <path d="M26 14h14v7H26zm18 0h15v7H44zM28 24h12v11H28zm16 0h13v11H44z"/>
+  <path d="M42 12C35 12 30 12 30 7c0-6 9-6 12 4C45 1 54 1 54 7c0 5-5 5-12 5Z" fill="none" stroke="#a0e5c3" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M3 13h12v5H3zM1 21h16v14L8 40l-7-5zm15 18 10 9-6 10L8 46zm17 8 6-8h24l-7 7H44l-5 8z"/>
+  <path stroke="#101214" stroke-width="3" d="M18 37a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm20 15a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z"/>
+  <circle cx="9" cy="37" r="3.4" fill="#101214"/><circle cx="28" cy="52" r="4" fill="#101214"/>
+</svg>

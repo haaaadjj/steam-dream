@@ -24,6 +24,10 @@ export async function load(
     const me = s.id
       ? await one("select * from members where id=$1", [s.id])
       : null;
+    if (me && !s.demo)
+      me.pilot = Boolean(
+        await one("select 1 from gift_pilot where member=$1", [me.id]),
+      );
     const admin = route === "admin" && me?.admin && me.ok;
     const id = me?.id ?? null;
     const rules = await one("select * from rules");
@@ -44,7 +48,8 @@ export async function load(
             [search, (page - 1) * 12],
           )
         : await q(
-            "select * from games join metadata using(app) order by poster",
+            "select * from games join metadata using(app) where poster is not null or app=$1 order by poster nulls last",
+            [app],
           );
     const game = games.find((g) => g.app === app);
     const profile =
@@ -61,7 +66,7 @@ export async function load(
       home || route === "wishlists" || own || route === "game"
         ? await q(
             `
-select m.*,w.title,w.description,w.published,w.updated,w.hidden,
+select m.*,${s.demo ? "true" : "exists(select 1 from gift_pilot gp where gp.member=m.id)"} pilot,w.title,w.description,w.published,w.updated,w.hidden,
 coalesce((select json_agg(i order by i.priority desc,i.id) from items i where i.member=m.id and not fulfilled),'[]') items
 from members m join wishlists w on w.member=m.id where ${blocked}
 and ((m.ok and w.published is not null and not w.hidden) or (m.id=$1 and $2))
@@ -125,6 +130,19 @@ where ${admin ? "true" : route === "gifts" ? "$1 in(g.sender,g.recipient)" : "g.
             admin ? [] : route === "gifts" ? [id] : [profile?.id ?? null, id],
           )
         : [];
+    const required = new Set<number>([
+      ...members.flatMap((m) => m.items.map((i: Row) => i.app)),
+      ...gifts.map((g) => g.app),
+      ...threads.map((t) => t.app),
+    ]);
+    for (const g of games) required.delete(g.app);
+    if (required.size)
+      games.push(
+        ...(await q(
+          "select * from games join metadata using(app) where app=any($1::int[])",
+          [Array.from(required)],
+        )),
+      );
     const accounts = admin
       ? await q(
           "select * from members where handle ilike $1 order by (welcome='pending') desc,joined desc limit 13 offset $2",

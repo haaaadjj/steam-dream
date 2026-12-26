@@ -2,11 +2,11 @@ export const articles: Record<string, string[]> = {
   how: [
     "How Gifting Works",
     "Find a Wishlist",
-    "Choose a verified, eligible member. Reserve a game for 24 hours. Only one incoming reservation can be active at a time. A reviewed newcomer can receive one starter gift if you explicitly opt in.",
+    "During the pilot, both players need approval to reserve a game. Choose a verified, eligible member. Reserve a game for 24 hours. Only one incoming reservation can be active at a time. A reviewed newcomer can receive one starter gift if you explicitly opt in.",
     "Give Through Steam",
-    "Check the verified profile, become friends if needed, and confirm regional availability and ownership. Complete checkout on Steam. If Steam blocks gifting, cancel the reservation. Never bypass a restriction.",
+    "Check the verified profile and wishlist if public. Steam’s own shared wishlist links can preselect a recipient. A profile wishlist may require a friend connection. Verify the recipient, edition, ownership and regional availability before paying. Guest gifts have same-country limits. Complete checkout on Steam. If Steam blocks gifting, cancel the reservation. Never bypass a restriction.",
     "Confirm and Review",
-    "Mark the gift sent and request confirmation. The recipient accepts on Steam and confirms here. A separate moderator reviews the claim. This is community review, never Valve verification. Use Dispute or Report if something goes wrong.",
+    "Mark the gift sent and request confirmation. The recipient accepts on Steam and confirms here. A separate moderator reviews the claim. This is community review, never Valve verification. Use Dispute for an unresolved gift or Report for a refund or revocation. Steam handles refunds. A moderator can reverse credit.",
     "Pay It Forward",
     "One approved outgoing gift earns one opportunity. Receiving uses one except for a starter gift. Reversals undo credit and can leave a deficit. Opportunities cannot be traded, transferred or sold. Gifts are never guaranteed.",
   ],
@@ -33,7 +33,7 @@ export const articles: Record<string, string[]> = {
   privacy: [
     "Privacy Policy",
     "Prelaunch Draft · Legal Review Required",
-    "Supabase handles email and password authentication. We store a username, profile, Steam ID, optional available Steam account age and game count, wishlists, gift records, discussions, notifications, blocks and moderation records. Vercel and Supabase process technical logs. Essential cookies maintain login and demo state.",
+    "Supabase handles email and password authentication. We store a username, profile, Steam ID, optional available Steam account age and game count, wishlists, gift records, discussions, notifications, blocks and moderation records. Vercel and Supabase process technical logs. Our database and private storage are in Singapore. Your browser requests artwork from Steam’s CDN. Essential cookies maintain login and demo state.",
     "Visibility",
     "Your profile, Steam link, reputation, published requests and discussions are public. History and community gift activity are opt-in. Never include private information in public posts. Abuse reports and decisions are restricted.",
     "Evidence",
@@ -42,7 +42,7 @@ export const articles: Record<string, string[]> = {
   terms: [
     "Terms of Service",
     "Prelaunch Draft · Legal Review Required",
-    "Use an account you control and follow Steam terms and our guidelines. All purchases, acceptance and refunds occur on Steam. We offer no warranty of availability, eligibility or gifts. No financial value attaches to reputation or opportunities.",
+    "Use an account you control and follow Steam terms and our guidelines. All purchases, acceptance and refunds occur on Steam. Steam data is provided as available, without warranties of accuracy, fitness or uninterrupted service. To the extent permitted by law, Valve and its suppliers disclaim liability for losses from its use. We offer no warranty of availability, eligibility or gifts. No financial value attaches to reputation or opportunities.",
     "Community License",
     "Keep ownership of your posts and allow us to display them according to your settings. Post only material you are entitled to share. We may remove content and reverse fraudulent contributions.",
     "Before Public Launch",

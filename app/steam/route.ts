@@ -23,10 +23,13 @@ export async function GET(req: Request) {
     ) {
       const id = await verify(p, origin() + "/steam?state=" + t);
       if (id) {
-        const [account, games] = await Promise.all([
-          steam("ISteamUser/GetPlayerSummaries/v2", { steamids: id }),
-          steam("IPlayerService/GetOwnedGames/v1", { steamid: id }),
-        ]);
+        const [account, games] =
+          id && t.startsWith("signals-")
+            ? await Promise.all([
+                steam("ISteamUser/GetPlayerSummaries/v2", { steamids: id }),
+                steam("IPlayerService/GetOwnedGames/v1", { steamid: id }),
+              ])
+            : [null, null];
         await database(s, (q) =>
           q(
             "insert into identities(member,steam,since_at,game_count) values($1,$2,$3,$4)",

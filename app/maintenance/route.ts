@@ -1,3 +1,4 @@
+import { syncGames } from "../../lib/sync";
 import { database, live } from "../../lib/db";
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -30,5 +31,6 @@ export async function GET(req: Request) {
     },
   );
   if (!response.ok) return new Response(null, { status: 502 });
-  return Response.json({ expired: (await response.json()).expired });
+  const catalog = await database({ demo: false, id: null, key: "" }, syncGames);
+  return Response.json({ expired: (await response.json()).expired, catalog });
 }

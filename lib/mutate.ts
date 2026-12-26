@@ -81,7 +81,9 @@ export async function mutate(
       break;
     case "steam": {
       if (demo || me.steam) fail();
-      const token = crypto.randomUUID();
+      const token =
+        (form.has("historySignals") ? "signals-" : "identity-") +
+        crypto.randomUUID();
       await q(
         "insert into challenges values($1,$2,now()+interval '10 minutes') on conflict(member) do update set token=excluded.token,expires=excluded.expires",
         [id, token],
@@ -151,6 +153,14 @@ export async function mutate(
       await q("update wishlists set updated=now() where member=$1", [id]);
       break;
     case "reserve":
+      if (
+        !demo &&
+        !(await one(
+          "select 1 from items i where i.id=$2 and (select count(*) from gift_pilot gp where gp.member in ($1,i.member))=2",
+          [id, num],
+        ))
+      )
+        fail("Both players need gifting pilot approval.");
       await q("select reserve_gift($1,$2,$3)", [id, num, form.has("welcome")]);
       next = "/gifts";
       msg = "Gift reserved for 24 hours";
@@ -177,14 +187,14 @@ export async function mutate(
           ]);
         }
       }
-      if (action === "Under Review" && !demo) {
+      if (action === "Under Review" && !demo && form.has("checkOwnership")) {
         const game = await one(
           "select app from gifts join items on items.id=gifts.item where gifts.id=$1",
           [num],
         );
         const data = await steam("IPlayerService/GetOwnedGames/v1", {
           steamid: me.steam,
-          appids_filter: "[" + game.app + "]",
+          "appids_filter[0]": String(game.app),
         });
         if (data?.games?.some((g: { appid: number }) => g.appid === game.app))
           await q("update gifts set ownership=true where id=$1", [num]);

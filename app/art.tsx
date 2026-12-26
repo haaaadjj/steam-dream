@@ -1,23 +1,11 @@
+import Image from "next/image";
+import { Artwork } from "./artwork";
 import Link from "next/link";
 import { Row } from "../lib/db";
 export function Logo() {
   return (
     <Link href="/" className="logo">
-      <svg
-        width="42"
-        height="40"
-        viewBox="0 0 42 40"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M23 3a14 14 0 1 0 14 19A15 15 0 0 1 23 3" />
-        <path d="M32 2l1.6 5.4L39 9l-5.4 1.6L32 16l-1.6-5.4L25 9l5.4-1.6Z" />
-        <path
-          stroke="var(--bg)"
-          strokeWidth="2"
-          d="M8 36a7 7 0 1 1 1-14 10 10 0 0 1 19-1 8 8 0 1 1 3 15Z"
-        />
-      </svg>
+      <Image src="/emblem.svg" alt="" width={43} height={43} unoptimized />
       Steam Dream
     </Link>
   );
@@ -63,26 +51,19 @@ export function Avatar({ n = 0 }: { n?: number }) {
     </svg>
   );
 }
-export function Cover({ game }: { game: Row }) {
-  if (game.poster == null)
-    return (
-      <Link className="poster alt" href={"/game/" + game.app}>
-        {game.title}
-      </Link>
-    );
+export function Cover({ game, wide = false }: { game: Row; wide?: boolean }) {
   return (
     <Link
-      className="poster"
+      className={wide ? "poster wide" : "poster"}
       href={"/game/" + game.app}
-      title={game.title}
       aria-label={game.title}
-      style={{
-        backgroundPosition:
-          ((game.poster % 4) * 100) / 3 +
-          "% " +
-          Math.floor(game.poster / 4) * 50 +
-          "%",
-      }}
-    />
+      title={game.title}
+    >
+      <Artwork
+        app={game.app}
+        title={game.title}
+        format={wide ? "header" : "cover"}
+      />
+    </Link>
   );
 }

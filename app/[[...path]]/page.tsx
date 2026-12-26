@@ -1,3 +1,4 @@
+import { Spotlight, Artwork } from "../artwork";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -238,6 +239,12 @@ export default async function Page(props: Props) {
       return (
         <Link href="/wishlist" className="subtle">
           Edit Wishlist
+        </Link>
+      );
+    if (!demo && (!me?.pilot || !m.pilot))
+      return (
+        <Link href="/how" className="subtle">
+          Gifting Pilot
         </Link>
       );
     if (!m.eligible && !m.newcomer)
@@ -493,7 +500,7 @@ export default async function Page(props: Props) {
       {threads.length
         ? threads.slice(0, 12).map((t) => (
             <div className="row" key={t.id}>
-              <Avatar n={t.avatar} />
+              <Cover game={byApp(t.app)} wide />
               <div className="grow">
                 <Link href={"/thread/" + t.id}>
                   <b>{t.title}</b>
@@ -592,6 +599,12 @@ export default async function Page(props: Props) {
             Review rationale
             <input name="reason" required minLength={5} />
           </label>
+        ) : to === "Under Review" && !demo && process.env.STEAM_WEB_API_KEY ? (
+          <label>
+            <input type="checkbox" name="checkOwnership" /> Check my Steam
+            library for this game and save a positive ownership signal for
+            review. This cannot identify the giver.
+          </label>
         ) : to === "Sent" &&
           !demo &&
           process.env.EVIDENCE_ENABLED === "true" ? (
@@ -610,7 +623,7 @@ export default async function Page(props: Props) {
     return (
       <article className="box stack" key={g.id}>
         <div className="row">
-          <Cover game={byApp(g.app)} />
+          <Cover game={byApp(g.app)} wide />
           <div>
             <small>
               #{g.id} · {g.giver} → {g.receiver}
@@ -665,12 +678,21 @@ export default async function Page(props: Props) {
                 <p>
                   {demo
                     ? "Demo only. Simulate checkout below."
-                    : "Confirm the recipient, friendship, regional restrictions and ownership at Steam checkout. Never send keys. Redact names, payment details and order numbers from evidence."}
+                    : "Open the public Steam wishlist if visible. Confirm the exact game, recipient, ownership, regional restrictions and gift option at Steam checkout. You may need to add the recipient as a friend. Never send keys. Redact names, payment details and order numbers from evidence."}
                 </p>
                 {!demo && (
                   <div className="tools">
                     <a href={"https://steamcommunity.com/profiles/" + g.steam}>
                       Verified Steam Profile ↗
+                    </a>
+                    <a
+                      href={
+                        "https://store.steampowered.com/wishlist/profiles/" +
+                        g.steam +
+                        "/"
+                      }
+                    >
+                      Steam Wishlist ↗
                     </a>
                     <a href={store(g.app)}>Steam Store ↗</a>
                   </div>
@@ -737,26 +759,55 @@ export default async function Page(props: Props) {
   if (home)
     body = (
       <>
-        <section className="hero">
+        <Spotlight
+          games={[1245620, 1086940, 367520, 1091500]
+            .map(byApp)
+            .filter(Boolean)
+            .map((g) => ({ app: g.app, title: g.title }))}
+        >
           <h1>
             Gift a Game.
             <br />
-            <em>Make a Dream.</em>
+            <em>Make Their Day.</em>
           </h1>
           <p>
-            Discover wishlists, gift games through Steam, and earn your turn to
-            receive.
+            Build a wishlist, discover games on Steam, and help another player
+            find their next favorite.
           </p>
           <div className="tools">
-            <Link className="btn" href="/wishlists">
+            <Link className="btn" href={me ? "/wishlists" : "/register"}>
               <Gift />
-              Explore Wishlists
+              {me ? "Explore Wishlists" : "Create a Wishlist"}
             </Link>
             <Link className="btn secondary" href="/how">
               How It Works <ArrowUpRight />
             </Link>
           </div>
-        </section>
+        </Spotlight>
+        {!demo && (
+          <>
+            {header(
+              "Discover Games",
+              <Link className="view" href="/games">
+                Browse All <ArrowRight />
+              </Link>,
+            )}
+            <div className="catalog picks">
+              {[367520, 1091500, 413150, 1145360, 1086940, 620]
+                .map(byApp)
+                .filter(Boolean)
+                .map((g) => (
+                  <article key={g.app}>
+                    <Cover game={g} />
+                    <Link href={"/game/" + g.app}>
+                      <b>{g.title}</b>
+                    </Link>
+                    <small>{g.genre}</small>
+                  </article>
+                ))}
+            </div>
+          </>
+        )}
         {header(
           "Community Wishlists",
           <div className="tools">
@@ -764,11 +815,36 @@ export default async function Page(props: Props) {
             {more("/wishlists")}
           </div>,
         )}
-        {feed}
-        {header("Latest Discussions", more("/discussions"))}
-        {discussion}
-        {header("Community Activity", more("/activity"))}
-        {activity.length ? activity : empty("Opted-in gifts will appear here.")}
+        {members.length ? (
+          feed
+        ) : (
+          <section className="start">
+            <Gift />
+            <div>
+              <h3>Share Your First Wishlist</h3>
+              <p>
+                Pick a game, write why you want to play it, and publish your
+                list. Gifting is limited to approved testers.
+              </p>
+            </div>
+            <Link className="btn" href={me ? "/wishlist" : "/register"}>
+              Get Started <ArrowRight />
+            </Link>
+            {!me && form("preview", "Explore Demo", "", null, "view")}
+          </section>
+        )}
+        {threads.length > 0 && (
+          <>
+            {header("Latest Discussions", more("/discussions"))}
+            {discussion}
+          </>
+        )}
+        {activity.length > 0 && (
+          <>
+            {header("Community Activity", more("/activity"))}
+            {activity}
+          </>
+        )}
       </>
     );
   else if (r === "wishlists")
@@ -792,7 +868,18 @@ export default async function Page(props: Props) {
         <h1>Browse Games</h1>
         {search("Search titles, genres, studios or AppIDs…")}
         {catalog}
-        <p className="noresults">No titles found in the curated catalog.</p>
+        <p className="noresults">
+          No matching games in the local catalog.{" "}
+          <a
+            className="view"
+            href={
+              "https://store.steampowered.com/search/?term=" +
+              encodeURIComponent(params.q || "")
+            }
+          >
+            Search Steam ↗
+          </a>
+        </p>
         {pager(games)}
       </>
     );
@@ -800,6 +887,12 @@ export default async function Page(props: Props) {
     body = (
       <>
         <section className="feature">
+          <Artwork
+            app={game.app}
+            title={game.title}
+            priority
+            format="heroArt"
+          />
           <Cover game={game} />
           <div>
             <small>
@@ -1040,6 +1133,12 @@ export default async function Page(props: Props) {
     body = (
       <div className="narrow">
         <h1>Gift Center</h1>
+        {!demo && !me?.pilot && (
+          <p>
+            Reservations are limited to approved testers. You can publish a
+            wishlist now.
+          </p>
+        )}
         {demo && switcher}
         <section className="box stack">
           {status(me!)}
@@ -1185,7 +1284,24 @@ export default async function Page(props: Props) {
                   : "Steam linked · " + me.steam}
               </p>
             ) : (
-              form("steam", "Link Through Steam")
+              form(
+                "steam",
+                "Link Through Steam",
+                "",
+                <>
+                  <p>
+                    Sign in on Steam to verify your account. Your linked Steam
+                    ID will be public and unique to this profile.
+                  </p>
+                  {process.env.STEAM_WEB_API_KEY && (
+                    <label>
+                      <input type="checkbox" name="historySignals" /> Request my
+                      public Steam account age and game count and store them in
+                      Singapore for reviewer checks.
+                    </label>
+                  )}
+                </>,
+              )
             )}
             {header("Welcome Pool")}
             <p>
@@ -1365,8 +1481,15 @@ export default async function Page(props: Props) {
       } as Record<string, string>
     )[r];
     body = (
-      <section className="box narrow">
+      <section className="box narrow auth">
+        <Logo />
         <h1>{title}</h1>
+        {(r === "register" || r === "recover") && live && (
+          <p>
+            Use an address approved for the email pilot. Open your confirmation
+            link in this browser.
+          </p>
+        )}
         {live ? (
           form(
             r,
@@ -1445,7 +1568,13 @@ export default async function Page(props: Props) {
           <Logo />
           <nav>{nav}</nav>
           <div className="tools account">
-            {demo && switcher}
+            {demo
+              ? switcher
+              : !me && (
+                  <div className="trydemo">
+                    {form("preview", "Explore Demo", "", null, "subtle")}
+                  </div>
+                )}
             <Modal label={<Search aria-label="Search games" />} style="icon">
               <h2>Find a Game</h2>
               {search("Search games…", "/games")}
@@ -1518,7 +1647,8 @@ export default async function Page(props: Props) {
         </div>
         <small>
           Independent community. No affiliation with Valve Corporation. Steam is
-          a trademark of Valve Corporation. Illustrative covers are unofficial.
+          a trademark of Valve Corporation. Game artwork belongs to the
+          respective publishers.
         </small>
       </footer>
     </>
